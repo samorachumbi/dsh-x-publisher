@@ -143,4 +143,4 @@ optional.
 ---
 
 **Need a plugin built?** We build DSH plugins to order — this one came out of our own customer acquisition.
-Open an issue here, or see [DSH Plugin Services](https://itikia.co.ke/store/plugin-services.html).
+Open an issue here, or see [DSH Plugin Services](https://store.itikia.co.ke/plugin-services).
