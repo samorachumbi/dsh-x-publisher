@@ -1,0 +1,57 @@
+{
+  "name": "dsh-x-publisher",
+  "version": "0.1.0",
+  "description": "Post to X from DeepSeek Harness — text, threads, media, mentions and replies — behind an approval gate, with a provider-neutral media path (bring your own kie.ai / Higgsfield / any adapter).",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "docs",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Samora Chumbi",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify-install.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samorachumbi/dsh-x-publisher.git"
+  },
+  "homepage": "https://github.com/samorachumbi/dsh-x-publisher#readme",
+  "bugs": {
+    "url": "https://github.com/samorachumbi/dsh-x-publisher/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "x",
+    "twitter",
+    "publishing",
+    "acquisition",
+    "oauth2"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.1.1-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# dsh-x-publisher bundle patch.
+#
+# Host-plane only: seven agent tools. There is deliberately NO client half — the plugin adds no UI, so
+# `dsh-client-modules` never has to compose a bundle for it (the failure that aborted a boot upstream).
+#
+# Install by copy-restore into the profile's node_modules, never `dsh plugin add`:
+#   cp -a ~/projects/dsh-x-publisher ~/.dsh/profiles/web/node_modules/dsh-x-publisher
+# See docs/SETUP.md.
+- insert:
+    - id: x-publisher
+      name: 'dsh-x-publisher'
+      # config:
+      #   envFile: '~/.config/x/publish.env'
+      #   auditFile: '~/.dsh/x-publisher-audit.jsonl'
+      #   defaultProvider: kie
+      #   providers: {}
