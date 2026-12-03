@@ -71,7 +71,7 @@ test('touchesMoney does not block ordinary technical replies', () => {
   const mustAllow = [
     'the plugin reads images on a text-only model',
     'free to install, no signup',
-    'see the docs at https://github.com/samorachumbi/dsh-x-publisher',
+    'see the docs at https://example.com/dsh-x-publisher/docs',
     'nice work on the transcript',
     'it feeds the text back to the model',
     'works offline on this machine',
