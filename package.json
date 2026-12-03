@@ -1,6 +1,6 @@
 {
   "name": "dsh-x-publisher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Post to X from DeepSeek Harness — text, threads, media, mentions and replies — behind an approval gate, with a provider-neutral media path (bring your own kie.ai / Higgsfield / any adapter).",
   "type": "module",
   "main": "lib/index.js",
