@@ -9,18 +9,33 @@
  * was registered. That is a different claim from "the unit tests pass": this proves the module loads through the
  * harness's resolution path, that `defineTool` accepts every definition, and that `apply` registers them.
  *
- * Exit 0 = every tool registered. Exit 1 = nothing, or the wrong number, registered.
+ * Run from the git checkout it will refuse, because there is no harness there to resolve against — and a
+ * MODULE_NOT_FOUND stack trace reads like the plugin is broken rather than like the check is in the wrong place.
+ *
+ * Exit 0 = every tool registered. 1 = nothing, or the wrong number, registered. 2 = run from the wrong place.
  */
-import { apply, name, inject } from '../lib/index.js'
-
-const registered = []
-const ctx = { tools: { register: (tool) => registered.push(tool) } }
-
-apply(ctx, { defaultProvider: 'kie' })
 
 const EXPECTED = [
   'x_publisher_status', 'x_publish', 'x_thread', 'x_mentions', 'x_reply', 'x_media_generate', 'x_whoami',
 ]
+
+let entry
+try {
+  entry = await import('../lib/index.js')
+} catch (error) {
+  console.error('FAIL: the plugin entry could not be loaded from here.')
+  console.error(`  ${error?.code ?? ''} ${error?.message ?? error}`.trim())
+  console.error('')
+  console.error('This check must run from an installed copy, where @deepseek-ai/dsh-tools resolves:')
+  console.error('  node ~/.dsh/profiles/web/node_modules/dsh-x-publisher/scripts/verify-install.mjs')
+  process.exit(2)
+}
+
+const { apply, name, inject } = entry
+const registered = []
+const ctx = { tools: { register: (tool) => registered.push(tool) } }
+
+apply(ctx, { defaultProvider: 'kie' })
 
 console.log(`plugin:  ${name}`)
 console.log(`inject:  ${inject.join(', ')}`)

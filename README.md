@@ -54,9 +54,14 @@ Restart the server and verify — **from inside the installed copy**, so the har
 ```bash
 node ~/.dsh/profiles/web/node_modules/dsh-x-publisher/scripts/verify-install.mjs
 # plugin:  dsh-x-publisher
+# inject:  tools
 # tools:   7
 # PASS: every expected tool registered through the real defineTool contract.
 ```
+
+Run from the git checkout it exits **2** with instructions, because there is no harness there to resolve
+`@deepseek-ai/dsh-tools` against — a MODULE_NOT_FOUND trace would read like a broken plugin rather than a check
+in the wrong place.
 
 Before you restart the real server, test-boot a scratch instance (a second `DSH_HOME`, a free port) and confirm
 the log line `dsh web: http://127.0.0.1:<port>`. A registration error is fail-loud at boot — but only at boot, so a
