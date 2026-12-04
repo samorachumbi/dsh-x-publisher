@@ -22,6 +22,14 @@ x_media_generate     ask the configured provider for one asset
 x_whoami             which account is this credential, before you post from it
 ```
 
+## What it looks like
+
+![dsh-x-publisher refusing a post without confirm:true](docs/media/refusal-card.png)
+
+Real output from the installed plugin, 2026-12-04 — and the line that matters is the refusal, not the post. Every
+claim on that card is traceable to a command in
+[`docs/media/refusal-card-SOURCE.md`](docs/media/refusal-card-SOURCE.md), including what was left out.
+
 ## Install — copy-restore, never `dsh plugin add`
 
 `dsh plugin add` duplicates `@deepseek-ai/dsh-*` packages and crashes the harness with
