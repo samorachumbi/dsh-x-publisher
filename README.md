@@ -14,13 +14,31 @@ reason for the next developer to hit them again. Free, MIT.
 
 ```text
 x_publisher_status   credential present? which provider? where is the audit log?
-x_publish            one post, optionally with media or as a reply — needs confirm:true
+x_publish            one post, optionally with media (and alt text) — needs confirm:true
 x_thread             a chain, every post length-checked BEFORE the first is sent
+x_projects           what you have already posted about, per project, with the newest post in each chain
 x_mentions           the reply feed a launch produces
 x_reply              one reply — refuses money/contract/legal wording outright
 x_media_generate     ask the configured provider for one asset
 x_whoami             which account is this credential, before you post from it
 ```
+
+### Continuity: a post continues its project
+
+Post about four projects for three weeks and a reader who arrives at post 4 of one of them has no idea what it is
+about. This plugin keeps a **project chain**, so every post either replies to that project's previous post (X renders
+one thread a newcomer can walk back along) or carries a one-line reference to it:
+
+```js
+x_projects()                                             // what exists, and the newest post in each chain
+x_publish({ project: 'my-plugin', text, confirm: true })  // replies to the chain's newest post, records the new one
+x_publish({ project: 'my-plugin', text, continueFrom: 'context-line', confirm: true })  // standalone, with a pointer
+```
+
+The ledger is `~/.dsh/x-publisher-chains.json` — plain, schema-tagged JSON you can read and hand-edit. Newest is decided
+by id order (snowflakes are monotonic), a retried publish cannot fork a chain, and a corrupt ledger never blocks a
+publish. Details and the four failure modes: [`docs/CONTINUITY.md`](docs/CONTINUITY.md). The convention is also shipped
+as a skill, `skills/x-post-continuity-SKILL.md`, so an agent follows it without being told.
 
 ## What it looks like
 
@@ -134,7 +152,7 @@ what free animation genuinely cannot show.
 ## Development
 
 ```bash
-npm test        # 24 tests: the guards, the export shape, and the real defineTool contract
+npm test        # 35 tests: the guards, continuity, the export shape, and the real defineTool contract
 node scripts/verify-install.mjs   # run from an installed copy
 ```
 

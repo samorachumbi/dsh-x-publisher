@@ -16,7 +16,7 @@
  */
 
 const EXPECTED = [
-  'x_publisher_status', 'x_publish', 'x_thread', 'x_mentions', 'x_reply', 'x_media_generate', 'x_whoami',
+  'x_publisher_status', 'x_publish', 'x_projects', 'x_thread', 'x_mentions', 'x_reply', 'x_media_generate', 'x_whoami',
 ]
 
 let entry

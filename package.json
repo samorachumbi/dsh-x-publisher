@@ -1,7 +1,7 @@
 {
   "name": "dsh-x-publisher",
-  "version": "0.1.1",
-  "description": "Post to X from DeepSeek Harness — text, threads, media, mentions and replies — behind an approval gate, with a provider-neutral media path (bring your own kie.ai / Higgsfield / any adapter).",
+  "version": "0.2.0",
+  "description": "Post to X from DeepSeek Harness \u2014 text, threads, media with alt text, mentions, replies \u2014 behind an approval gate, with project continuity so every post points back at its project's previous post, and a provider-neutral media path.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -14,6 +14,7 @@
   "files": [
     "lib",
     "docs",
+    "skills",
     "scripts",
     "cordis.patch.yml",
     "README.md",
@@ -44,7 +45,10 @@
     "twitter",
     "publishing",
     "acquisition",
-    "oauth2"
+    "oauth2",
+    "continuity",
+    "threads",
+    "alt-text"
   ],
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "^0.1.1-rc.2"
