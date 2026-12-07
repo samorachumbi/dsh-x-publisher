@@ -19,9 +19,43 @@ x_thread             a chain, every post length-checked BEFORE the first is sent
 x_projects           what you have already posted about, per project, with the newest post in each chain
 x_mentions           the reply feed a launch produces
 x_reply              one reply — refuses money/contract/legal wording outright
+x_engagement         did anyone react to what we posted? replies, mentions, like/view changes
 x_media_generate     ask the configured provider for one asset
 x_whoami             which account is this credential, before you post from it
 ```
+
+### Engagement: did anyone react to what we published?
+
+`x_mentions` answers a narrow question — did anyone **@ us**. That is not the same thing as *did anyone react*: a
+reply sitting under one of your posts needs no @, and on a quiet account it is the only signal that ever arrives.
+`x_engagement` watches the other direction — your timeline → your posts → the conversations under them:
+
+```js
+x_engagement()                  // what changed since the last call
+x_engagement({ days: 7 })       // narrow the window for our own posts
+x_engagement({ refresh: true }) // ignore the cursors: first look, or after deleting the state file
+```
+
+It reports **replies verbatim and classified** (`money | legal | defect | interested | objection | question |
+comment | spam`), **mentions**, and **changes** — likes, replies, reposts, impressions, bookmarks — since the previous
+call. Three things it deliberately does not do:
+
+- **It never posts.** Money, legal, defect and interested replies come back in `needsOperator`; answering them is a
+  human's job, and `x_reply` refuses that wording anyway.
+- **It never counts your own posts as engagement.** Every thread replies to itself, so an author filter that misses
+  this turns a dead account into ten "replies".
+- **It never reports totals as news.** The first call establishes a baseline and says so, because an empty first
+  report cannot be told apart from a broken monitor.
+
+A post that ages out of the window is **still watched while its reply count is still moving**, so "we stopped
+looking" cannot read as "nobody replied". Where a lookup was impossible — conversation search is not on every X
+plan — the report says `unavailable` with the reason instead of reporting silence. State lives in
+`~/.dsh/x-publisher-engagement.json` (mode 600): which replies and mentions have already been reported, so a second
+call is short and a scheduled one is quiet.
+
+Real first reading on our own account, 2026-12-07: `12 posts, 0 likes, 0 reposts, 73 views, 10 replies — and all ten
+were our own thread continuations`. That is the honest state of a channel nobody has reacted to yet, and it is worth
+more than a guess.
 
 ### Continuity: a post continues its project
 
@@ -152,7 +186,7 @@ what free animation genuinely cannot show.
 ## Development
 
 ```bash
-npm test        # 35 tests: the guards, continuity, the export shape, and the real defineTool contract
+npm test        # 51 tests: the guards, continuity, engagement, the export shape, and the real defineTool contract
 node scripts/verify-install.mjs   # run from an installed copy
 ```
 

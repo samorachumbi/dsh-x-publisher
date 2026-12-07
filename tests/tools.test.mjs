@@ -138,3 +138,14 @@ test('higgsfield is a refusal, not an invented endpoint', async () => {
   assert.equal(provider.implemented, false)
   await assert.rejects(() => provider.generate({ prompt: 'x' }), /no adapter in this version/)
 })
+
+test('x_engagement fails on the credential, writes no state, and is never gated behind confirm', async () => {
+  const s = settings()
+  const engagementFile = join(s.dir, 'engagement.json')
+  const t = tool({ ...s, value: { ...s.value, engagementFile } }, 'x_engagement')
+  await assert.rejects(() => t.execute({}), /no X user token/)
+  assert.equal(existsSync(engagementFile), false, 'a failed read must not leave a state file behind')
+  // Read-only, so it needs no confirm — and it must not pretend to be a writer by demanding one.
+  await assert.rejects(() => t.execute({ days: 1 }), /no X user token/)
+  rmSync(s.dir, { recursive: true, force: true })
+})

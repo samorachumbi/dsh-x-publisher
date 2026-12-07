@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-import { authRefused, countedLength, readEnvFile, splitThread, touchesMoney } from '../lib/pure.js'
+import { authRefused, classifyReply, countedLength, newerId, readEnvFile, splitThread, touchesMoney } from '../lib/pure.js'
 
 test('a URL counts as 23 characters, as X charges it', () => {
   const text = 'text https://example.com/a/very/long/path/that/would/otherwise/be/long'
@@ -100,4 +100,38 @@ test('a 403 that is not an auth refusal must not burn a token rotation', () => {
   assert.equal(authRefused(403, ''), false)
   assert.equal(authRefused(500, '{"title":"Internal Server Error"}'), false)
   assert.equal(authRefused(429, '{"title":"Too Many Requests"}'), false)
+})
+
+test('a price question is money however the buyer phrases it', () => {
+  // "How much is it?" is the most common way a price is asked, and it was NOT in touchesMoney while the Python
+  // campaign engine already had it — so x_reply would have answered a price question without the operator.
+  for (const text of ['How much is it?', 'how much for a licence?', '$20 seems fine', '€15 works', 'KES 1000 ok',
+    'what is the per seat price', 'budget?', 'any discount?']) {
+    assert.equal(touchesMoney(text), true, `${JSON.stringify(text)} must read as money`)
+    assert.equal(classifyReply(text), 'money')
+  }
+})
+
+test('classifyReply puts the classes in the order that decides who answers', () => {
+  assert.equal(classifyReply('Does this work on a call recording?'), 'question')
+  assert.equal(classifyReply('It crashed twice on upload'), 'defect')
+  assert.equal(classifyReply('Interested — how do I get it?'), 'interested')
+  assert.equal(classifyReply('We already have something for this'), 'objection')
+  assert.equal(classifyReply('Nice work, this is useful'), 'comment', 'praise is not a question')
+  assert.equal(classifyReply(''), 'comment')
+  // spam outranks everything: a phishing mention must not arrive looking like a lead
+  assert.equal(classifyReply('Visit the reward desk to claim your allocation'), 'spam')
+  assert.equal(classifyReply('Airdrop: claim your price allocation'), 'spam')
+})
+
+test('newerId orders snowflake ids without losing precision, and never rewinds', () => {
+  assert.equal(newerId('2129310741014388801', '2129310695439180239'), true)
+  assert.equal(newerId('2129310695439180239', '2129310695439180239'), false, 'equal is not newer')
+  assert.equal(newerId('2128853522946953558', '2129310695439180239'), false)
+  assert.equal(newerId('2130000000000000000', '2129999999999999999'), true, 'length growth is newer')
+  assert.equal(newerId('1', null), true, 'no cursor means everything is new')
+  assert.equal(newerId('', '2129310695439180239'), false)
+  assert.equal(newerId(null, null), false)
+  // 2129310695439180239 exceeds Number.MAX_SAFE_INTEGER: comparing as numbers would call these equal
+  assert.equal(newerId('2129310695439180240', '2129310695439180239'), true)
 })
