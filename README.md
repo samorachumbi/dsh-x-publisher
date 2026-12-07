@@ -111,7 +111,7 @@ X_CLIENT_SECRET=...       # optional, for confidential clients
 Required scopes: `tweet.read tweet.write users.read media.write offline.access`. Full walkthrough, including the
 PKCE flow and the Cloudflare-relay trick for the callback, is in [`docs/SETUP.md`](docs/SETUP.md).
 
-The plugin refreshes the token itself: a `401` triggers exactly one refresh-and-retry, and the rotated token is
+The plugin refreshes the token itself: an authentication refusal triggers exactly one refresh-and-retry, and the rotated token is
 written back to the same 600 file. Without that, an evening of work fails at the worst moment.
 
 ## Providers — bring your own vendor

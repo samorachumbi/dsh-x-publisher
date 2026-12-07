@@ -96,7 +96,7 @@ POST /2/media/upload/:id/finalize
 | symptom | cause | fix |
 |---|---|---|
 | `403 You are not permitted to perform this action` | app-only token | use a user token with `tweet.write` |
-| `401 Unauthorized` after ~2 h | access token expired | keep `X_REFRESH_TOKEN` + `X_CLIENT_ID`; the plugin refreshes automatically |
+| `401 Unauthorized` **or** `403 Unsupported Authentication` after ~2 h | access token expired (`403 ... Application-Only` is what X answers for a token it cannot accept as a user token) | keep `X_REFRESH_TOKEN` + `X_CLIENT_ID`; the plugin refreshes on either and retries once |
 | `unauthorized_client` at token exchange | redirect URI mismatch | match the registered URI byte for byte |
 | `403 error code: 1010` | Cloudflare blocking the client UA | send a real `User-Agent` |
 | `400` on media append | hand-set multipart `Content-Type` | omit it |

@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
-import { countedLength, readEnvFile, splitThread, touchesMoney } from '../lib/pure.js'
+import { authRefused, countedLength, readEnvFile, splitThread, touchesMoney } from '../lib/pure.js'
 
 test('a URL counts as 23 characters, as X charges it', () => {
   const text = 'text https://example.com/a/very/long/path/that/would/otherwise/be/long'
@@ -80,4 +80,24 @@ test('touchesMoney does not block ordinary technical replies', () => {
   for (const text of mustAllow) {
     assert.equal(touchesMoney(text), false, `must be allowed: ${JSON.stringify(text)}`)
   }
+})
+
+test('an auth refusal is recognised in the status X actually sends', () => {
+  // The exact defect: an unusable access token answers 403 "Unsupported Authentication ... Application-Only",
+  // so a refresh trigger written as `status === 401` never fires for the failure it exists to fix.
+  const staleBearer = JSON.stringify({
+    title: 'Unsupported Authentication',
+    detail: 'Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.',
+    status: 403,
+  })
+  assert.equal(authRefused(403, staleBearer), true, 'a dead bearer must trigger a refresh')
+  assert.equal(authRefused(401, '{"title":"Unauthorized"}'), true, 'a plain 401 must still trigger one')
+})
+
+test('a 403 that is not an auth refusal must not burn a token rotation', () => {
+  // Rotating the pair cannot grant a missing scope, and burning a rotation on it is how a working credential dies.
+  assert.equal(authRefused(403, '{"title":"Forbidden","detail":"Your app is not permitted"}'), false)
+  assert.equal(authRefused(403, ''), false)
+  assert.equal(authRefused(500, '{"title":"Internal Server Error"}'), false)
+  assert.equal(authRefused(429, '{"title":"Too Many Requests"}'), false)
 })

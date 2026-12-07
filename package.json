@@ -1,6 +1,6 @@
 {
   "name": "dsh-x-publisher",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Post to X from DeepSeek Harness \u2014 text, threads, media with alt text, mentions, replies \u2014 behind an approval gate, with project continuity so every post points back at its project's previous post, and a provider-neutral media path.",
   "type": "module",
   "main": "lib/index.js",

@@ -80,3 +80,12 @@ test('the real harness defineTool accepts every definition we build', async (t) 
     assert.equal(typeof tool.execute, 'function')
   }
 })
+
+test('the credential-refresh trigger is not 401-only', () => {
+  // A guard that lives only in a well-tested pure function is not a guard if xCall never calls it. The failure
+  // this prevents shipped once: the file's own header promised the plugin would not die mid-evening, while the
+  // trigger could not fire for the response X actually sends.
+  const source = readFileSync(join(import.meta.dirname, '..', 'lib', 'x-api.js'), 'utf8')
+  assert.match(source, /authRefused\(\s*res\.status/, 'xCall must decide the refresh with authRefused(...)')
+  assert.doesNotMatch(source, /res\.status\s*===\s*401/, 'a 401-only trigger cannot see a 403 Unsupported Authentication')
+})
